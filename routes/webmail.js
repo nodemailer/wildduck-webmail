@@ -385,6 +385,7 @@ router.post('/send', (req, res) => {
         let messageData = {
             isDraft: userAction === 'save', // only set to true when saving a draft
             uploadOnly: userAction !== 'send', // if not sending then just upload the message
+            ip: req.ip,
             to: result.value.to && addressparser(result.value.to),
             cc: result.value.cc && addressparser(result.value.cc),
             bcc: result.value.bcc && addressparser(result.value.bcc),
