@@ -1,26 +1,21 @@
-# ---
-from alpine:3.18 as builder
+FROM alpine:3.24 AS base
+RUN apk add --no-cache 'nodejs-current~26' openssl
+WORKDIR /app
+
+FROM base AS builder
 
 ARG UID=1000
-ENV APP_PATH /app
-WORKDIR ${APP_PATH}
 COPY . .
 RUN adduser -D -g '' builder -u ${UID}
 RUN chown -R builder .
 
-RUN apk add --no-cache nodejs
-RUN apk add --no-cache openssl
-RUN apk add --no-cache --virtual build-deps git python3 npm make g++
+RUN apk add --no-cache git python3 npm make g++
 
 USER builder
 RUN npm install && npm run bowerdeps
 
-# ---
-from alpine:3.18 as app
-RUN apk add --no-cache nodejs
-ENV APP_PATH /app
-WORKDIR ${APP_PATH}
-COPY --from=builder ${APP_PATH}/ ${APP_PATH}/
-COPY --from=builder ${APP_PATH}/config/default.toml /etc/wildduck/www.toml
+FROM base AS app
+COPY --from=builder /app/ /app/
+COPY --from=builder /app/config/default.toml /etc/wildduck/www.toml
 ENTRYPOINT ["node", "server.js"]
 CMD ["--config=/etc/wildduck/www.toml"]
