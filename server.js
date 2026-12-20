@@ -21,12 +21,12 @@ if (config.title) {
 log.level = config.log.level;
 
 // Initialize database connection
-db.connect(err => {
-    if (err) {
-        log.error('Db', 'Failed to setup database connection');
-        return process.exit(1);
-    }
+db.connect().then(startServer, err => {
+    log.error('Db', 'Failed to set up database connection: %s', err.message);
+    process.exit(1);
+});
 
+function startServer() {
     const app = require('./app'); // eslint-disable-line global-require
     app.set('port', port);
 
@@ -99,4 +99,4 @@ db.connect(err => {
 
         server.listen(port, host);
     });
-});
+}

@@ -9,7 +9,6 @@ const favicon = require('serve-favicon');
 const logger = require('morgan');
 const cookieParser = require('cookie-parser');
 const session = require('express-session');
-const RedisStore = require('connect-redis')(session);
 const flash = require('connect-flash');
 const passport = require('./lib/passport');
 const httpSso = require('./lib/http-sso');
@@ -61,9 +60,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(
     session({
         name: 'webmail',
-        store: new RedisStore({
-            client: db.redis.duplicate()
-        }),
+        store: db.sessionStore,
         secret: config.www.secret,
         saveUninitialized: false,
         resave: false,
